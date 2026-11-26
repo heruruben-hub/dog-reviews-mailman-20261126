@@ -23,6 +23,8 @@ def _validate(line: str) -> str:
         raise SystemExit("line is empty")
     if "\n" in text or "\r" in text:
         raise SystemExit("line must be a single line")
+    if any(ord(ch) < 32 for ch in text):
+        raise SystemExit("line must not contain control characters")
     if len(text) > MAX_CHARS:
         raise SystemExit(
             f"line is {len(text)} chars, over the {MAX_CHARS} limit"
@@ -33,10 +35,12 @@ def _validate(line: str) -> str:
 def main() -> None:
     line = _validate(LINE)
     import os
+    import sys
 
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(line)
+    print(f"wrote {len(line)} characters to /output/entry.txt", file=sys.stderr)
 
 
 if __name__ == "__main__":
